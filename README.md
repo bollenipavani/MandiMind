@@ -147,39 +147,61 @@ Deployment
 
 ---
 
-📂 Project Structure
 
-MandiMind/
-│
-├── app/
-│   └── app.py
-│
-├── data/
-│   └── tomato_updated.csv
-│
-├── screenshots/
-│   ├── dashboard_1.png
-│   ├── dashboard_2.png
-│   ├── dashboard_3.png
-│   ├── market_explorer_1.png
-│   ├── market_explorer_2.png
-│   ├── model_performance_1.png
-│   ├── model_performance_2.png
-│   ├── model_performance_3.png
-│   └── price_prediction.png
-│
-├── src/
-│   ├── __init__.py
-│   ├── linear_model.pkl
-│   ├── model_data_hash.txt
-│   ├── model_metrics.json
-│   ├── retrain_model.py
-│   └── update_data.py
-│
-├── .gitignore
-├── market_mapping.py
-├── requirements.txt
-└── README.md
+Project Structure
+
+\- MandiMind/
+
+* app/
+
+    * `app.py`
+
+* data/
+
+    * `tomato_updated.csv`
+
+* screenshots/
+
+    * `dashboard_1.png`
+
+    * `dashboard_2.png`
+
+    * `dashboard_3.png`
+
+    * `market_explorer_1.png`
+
+    * `market_explorer_2.png`
+
+    * `model_performance_1.png`
+
+    * `model_performance_2.png`
+
+    * `model_performance_3.png`
+
+    * `price_prediction.png`
+
+* src/
+
+    * `__init__.py`
+
+    * `linear_model.pkl`
+
+    * `model_data_hash.txt`
+
+    * `model_metrics.json`
+
+    * `retrain_model.py`
+
+    * `update_data.py`
+
+* `.gitignore`
+
+* `market_mapping.py`
+
+* `requirements.txt`
+
+* `README.md`
+
 
 ---
 
