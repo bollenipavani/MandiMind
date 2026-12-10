@@ -1,7 +1,8 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+from sklearn.linear_model import LinearRegression
 # Load datasets
 df1 = pd.read_csv("data/tomato_2023.csv")
 df2 = pd.read_csv("data/tomato_2024.csv")
@@ -315,7 +316,21 @@ model = LinearRegression()
 
 model.fit(X_train, y_train)
 y_pred = model.predict(X_test)
+# Baseline prediction: previous 5-price average
+baseline_pred = X_test['rolling_avg_5']
 
+# Evaluate baseline
+baseline_mae = mean_absolute_error(y_test, baseline_pred)
+baseline_rmse = mean_squared_error(
+    y_test, baseline_pred
+) ** 0.5
+
+print("Baseline MAE:", baseline_mae)
+print("Baseline RMSE:", baseline_rmse)
+
+# Compare with Linear Regression
+print("Linear Regression MAE:", mean_absolute_error(y_test, y_pred))
+print("Linear Regression RMSE:", mean_squared_error(y_test, y_pred) ** 0.5)
 print(y_pred[:10])
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 import numpy as np
@@ -382,3 +397,122 @@ import joblib
 joblib.dump(model, "src/linear_model.pkl")
 
 print("Model saved successfully!")
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import joblib
+# ==========================================
+# COMBINED MODEL: FAIR MODEL COMPARISON
+# ==========================================
+
+
+from sklearn.ensemble import RandomForestRegressor
+
+
+# Prepare combined dataset
+df_model = df.sort_values(
+    ['market_name', 'variety', 't']
+).copy()
+
+group = df_model.groupby(['market_name', 'variety'])
+
+# Lag features
+df_model['lag_1'] = group['p_modal'].shift(1)
+df_model['lag_2'] = group['p_modal'].shift(2)
+df_model['lag_3'] = group['p_modal'].shift(3)
+
+df_model['rolling_avg_3'] = group['p_modal'].transform(
+    lambda x: x.shift(1).rolling(3).mean()
+)
+
+df_model['rolling_avg_5'] = group['p_modal'].transform(
+    lambda x: x.shift(1).rolling(5).mean()
+)
+
+df_model = df_model.dropna(
+    subset=[
+        'lag_1', 'lag_2', 'lag_3',
+        'rolling_avg_3', 'rolling_avg_5'
+    ]
+)
+
+# Date features
+df_model['year'] = df_model['t'].dt.year
+df_model['month'] = df_model['t'].dt.month
+df_model['day'] = df_model['t'].dt.day
+df_model['day_of_week'] = df_model['t'].dt.dayofweek
+
+features = [
+    'year', 'month', 'day', 'day_of_week',
+    'lag_1', 'lag_2', 'lag_3',
+    'rolling_avg_3', 'rolling_avg_5'
+]
+
+# Chronological train-test split
+df_model = df_model.sort_values('t')
+
+unique_dates = sorted(df_model['t'].unique())
+split_date = unique_dates[int(len(unique_dates) * 0.8)]
+
+train_data = df_model[df_model['t'] < split_date]
+test_data = df_model[df_model['t'] >= split_date]
+
+X_train = train_data[features]
+X_test = test_data[features]
+
+y_train = train_data['p_modal']
+y_test = test_data['p_modal']
+
+print("Training records:", len(X_train))
+print("Testing records:", len(X_test))
+print("Split date:", split_date)
+
+# Model 1: Baseline
+baseline_pred = X_test['rolling_avg_5']
+
+baseline_mae = mean_absolute_error(y_test, baseline_pred)
+baseline_rmse = mean_squared_error(
+    y_test, baseline_pred
+) ** 0.5
+
+# Model 2: Linear Regression
+lr_model = LinearRegression()
+lr_model.fit(X_train, y_train)
+
+lr_pred = lr_model.predict(X_test)
+
+lr_mae = mean_absolute_error(y_test, lr_pred)
+lr_rmse = mean_squared_error(y_test, lr_pred) ** 0.5
+
+# Model 3: Random Forest
+rf_model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42,
+    n_jobs=-1
+)
+
+rf_model.fit(X_train, y_train)
+
+rf_pred = rf_model.predict(X_test)
+
+rf_mae = mean_absolute_error(y_test, rf_pred)
+rf_rmse = mean_squared_error(y_test, rf_pred) ** 0.5
+
+# Compare all models
+print("\n========== MODEL COMPARISON ==========")
+
+print("\nBaseline:")
+print("MAE:", baseline_mae)
+print("RMSE:", baseline_rmse)
+
+print("\nLinear Regression:")
+print("MAE:", lr_mae)
+print("RMSE:", lr_rmse)
+
+print("\nRandom Forest:")
+print("MAE:", rf_mae)
+print("RMSE:", rf_rmse)
+
+# Save Linear Regression for now
+joblib.dump(lr_model, "src/linear_model.pkl")
+
+print("\nLinear Regression model saved successfully!")

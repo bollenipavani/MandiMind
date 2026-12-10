@@ -1,0 +1,18 @@
+{
+    "results": {
+        "Baseline": {
+            "MAE": 765.0379812387181,
+            "RMSE": 881.7397348551374
+        },
+        "Linear Regression": {
+            "MAE": 337.8689298205074,
+            "RMSE": 420.3692828013336
+        },
+        "Random Forest": {
+            "MAE": 253.60852606132855,
+            "RMSE": 354.1889345667356
+        }
+    },
+    "best_model": "Random Forest",
+    "training_date": "2026-12-10 15:33:16.634513"
+}

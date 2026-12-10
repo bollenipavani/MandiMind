@@ -1,0 +1,23 @@
+market_mapping = {
+    "Adilabad (Rythu Bazar)": "Adilabad(Rythu Bazar)",
+    "Bowenpally APMC": "Bowenpally",
+    "Chevella APMC": "Chevella",
+    "Gudimalkapur APMC": "Gudimalkapur",
+    "Kalwakurthy APMC": "Kalwakurthy",
+    "Kukatpally,RBZ": "Kukatpally(Rythu Bazar)",
+    "L B Nagar APMC": "L B Nagar",
+    "Mahabubnagar(Rythu Bazar)": "Mahabubnagar(Rythu Bazar)",
+    "Mahboob Manison APMC": "Mahboob Manison",
+    "Miryalguda(Rythu Bazar)": "Miryalguda(Rythu Bazar)",
+    "Pavilion Ground,Khammam,RBZ": "Pavilion Ground,Khammam,RBZ",
+    "RYTHU BAZAR ERRAGADDA": "Erragadda(Rythu Bazar)",
+    "RYTHU BAZAR MEHDIPATNAM": "Mehndipatnam(Rythu Bazar)",
+    "Sangareddy APMC": "Sangareddy",
+    "Shadnagar APMC": "Shadnagar",
+    "Shankarapally APMC": "Shankarapally",
+    "Vantamamidi APMC": "Vantamamidi",
+    "Venkateswarnagar APMC": "Venkateswarnagar",
+    "Warangal APMC": "Warangal",
+    "Sattupalli (Ramalayam),RBZ": "Sattupalli (ramalayam),RBZ",
+    "Ibrahimpatnam APMC": "Ibrahimputnam"
+}
