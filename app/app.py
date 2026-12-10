@@ -131,7 +131,7 @@ def load_data():
 
     if not data_path.exists():
         raise FileNotFoundError(
-            "tomato_updated.csv not found. Run merge_data.py first."
+           "Dataset unavailable. Please check your API connection and refresh the application."
         )
 
     df = pd.read_csv(data_path)
