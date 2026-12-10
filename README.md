@@ -1,113 +1,298 @@
 🍅 MandiMind – Tomato Mandi Price Analysis & Prediction
 
-Overview
+«An interactive tomato mandi price analytics and machine learning dashboard built using Python, Pandas, Scikit-learn, and Streamlit.»
 
-MandiMind is a data analysis and machine learning project that explores historical tomato market prices across 30 markets in Telangana. It includes data preprocessing, exploratory data analysis, feature engineering, machine learning model evaluation, and an interactive Streamlit dashboard.
+MandiMind is a data-driven project designed to explore recent tomato market prices across Telangana. It combines automatically fetched mandi prices, data preprocessing, interactive visualizations, machine learning model evaluation, and experimental next-day price estimation.
 
-The project also provides an experimental next-calendar-day tomato price estimate for the Warangal market using a Linear Regression model.
+The platform helps users explore market-wise and variety-wise price patterns, analyze recent market observations, compare machine learning models, and obtain estimated tomato prices for supported markets.
 
-Features
+---
 
-- Analysis of historical tomato prices across 30 Telangana markets.
-- Data cleaning and preprocessing using Pandas.
-- Exploratory data analysis and visualizations.
-- Lag-based and rolling-average feature engineering.
-- Comparison of Linear Regression and Random Forest models.
-- Interactive dashboard built using Streamlit.
-- Experimental next-calendar-day price estimation for Warangal.
+🚀 Live Demo
 
-Dataset
+🌐 Live Website: https://mandimind-maybe.streamlit.app
 
-- Source: CEDA Agri-Market Data Portal.
-- Commodity: Tomato.
-- Region: Telangana.
-- Period: 2023–2025.
-- Original combined records: 3,000.
-- Records after preprocessing: 2,951.
+---
 
-Data Preprocessing
+🌟 Highlights
 
-- Removed duplicate records.
-- Handled missing values in price columns.
-- Converted date values into datetime format.
-- Checked price consistency.
-- Created date-based features.
+- 🍅 Tomato mandi price analysis across Telangana markets
+- 🔄 Automatic fetching of recent mandi prices through an API
+- 📊 Interactive analytics dashboard
+- 🌍 Market-wise and variety-wise price exploration
+- 🤖 Machine learning model comparison
+- 🔮 Experimental next-day price estimation
+- 📉 Model performance evaluation using MAE and RMSE
+- 🖥️ Interactive Streamlit interface
 
-Feature Engineering
+---
 
-The following features were created:
+✨ Features
 
-- Year, month, day, and day of the week.
-- Previous observation prices (lag 1, lag 2, lag 3).
-- Rolling average of the previous 3 and 5 observations.
+📊 Market Analytics Dashboard
 
-Rolling features use previous observations to avoid including the current target price.
+- Overview of recent tomato mandi prices
+- Total records and markets covered
+- Average modal price analysis
+- Market-wise average price visualization
+- Modal price distribution
+- Latest market observations
 
-Machine Learning Models
+---
 
-Two regression models were trained and evaluated:
+🌍 Market Explorer
 
-Model| MAE| RMSE
-Linear Regression| 251.35| 321.53
-Random Forest| 267.38| 380.82
+Explore tomato prices across different markets and varieties.
 
-Linear Regression performed better on the particular chronological test split used in this project.
+- Select a market
+- Select a tomato variety
+- View average modal prices
+- Analyze recent price variations
+- Explore market-specific records
 
-Tech Stack
+---
+
+🔄 Automatic Data Updates
+
+- Fetches recent tomato mandi data through an API
+- Retrieves data for the latest 30 days
+- Integrates new API observations with the existing dataset
+- Standardizes market names
+- Removes duplicate market-date-variety records
+- Maintains an updated dataset for dashboard analytics
+
+---
+
+🤖 Machine Learning
+
+MandiMind evaluates multiple regression models to identify the best-performing model for tomato price estimation.
+
+Models include:
+
+- Baseline Model
+- Linear Regression
+- Random Forest Regressor
+
+Model evaluation uses:
+
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+
+The model with the lowest MAE is selected, with RMSE used as a secondary criterion.
+
+---
+
+🔮 Price Prediction
+
+- Estimates the next calendar day's tomato modal price.
+- Uses the latest five available observations.
+- Considers market and variety selections.
+- Requires a current-day API observation for the selected market and variety.
+- Displays an estimated price along with recent price observations.
+
+Predictions are experimental estimates and should not be treated as confirmed market prices.
+
+---
+
+📈 Model Performance
+
+- Compare Baseline, Linear Regression, and Random Forest.
+- View MAE and RMSE values.
+- Identify the selected best-performing model.
+- Explore model evaluation results through charts and tables.
+
+---
+
+📚 Data Sources
+
+Recent Data
+
+- Mandi API
+- Automatically fetches recent tomato market observations.
+- Commodity: Tomato
+- Region: Telangana
+
+The application processes and combines available API observations to maintain its updated dataset.
+
+---
+
+🛠 Tech Stack
+
+Programming Language
 
 - Python
+
+Data Processing
+
 - Pandas
 - NumPy
-- Matplotlib
+
+Machine Learning
+
 - Scikit-learn
-- Streamlit
 - Joblib
 
-Project Structure
+Data Visualization
+
+- Matplotlib
+- Streamlit visualizations
+
+API Integration
+
+- Requests
+
+Deployment
+
+- Streamlit Community Cloud
+
+---
+
+📂 Project Structure
 
 MandiMind/
-├── data/
-│   ├── tomato_2023.csv
-│   ├── tomato_2024.csv
-│   └── tomato_2025.csv
-|
-├── src/
-│   ├── explore.py
-│   └── linear_model.pkl
+│
 ├── app/
 │   └── app.py
+│
+├── data/
+│   └── tomato_updated.csv
+│
+├── screenshots/
+│   ├── dashboard_1.png
+│   ├── dashboard_2.png
+│   ├── dashboard_3.png
+│   ├── market_explorer_1.png
+│   ├── market_explorer_2.png
+│   ├── model_performance_1.png
+│   ├── model_performance_2.png
+│   ├── model_performance_3.png
+│   └── price_prediction.png
+│
+├── src/
+│   ├── __init__.py
+│   ├── linear_model.pkl
+│   ├── model_data_hash.txt
+│   ├── model_metrics.json
+│   ├── retrain_model.py
+│   └── update_data.py
+│
+├── .gitignore
+├── market_mapping.py
 ├── requirements.txt
 └── README.md
 
-How to Run
+---
 
-1. Clone the repository:
+📸 Screenshots
 
-git clone <your-repository-url>
+📊 Dashboard
 
-2. Navigate to the project folder:
+"Dashboard" (screenshots/dashboard_1.png)
+
+"Dashboard Analytics" (screenshots/dashboard_2.png)
+
+"Dashboard Records" (screenshots/dashboard_3.png)
+
+---
+
+🌍 Market Explorer
+
+"Market Explorer" (screenshots/market_explorer_1.png)
+
+"Market Analysis" (screenshots/market_explorer_2.png)
+
+---
+
+🤖 Model Performance
+
+"Model Performance" (screenshots/model_performance_1.png)
+
+"Model Comparison" (screenshots/model_performance_2.png)
+
+"Model Evaluation" (screenshots/model_performance_3.png)
+
+---
+
+🔮 Price Prediction
+
+"Price Prediction" (screenshots/price_prediction.png)
+
+---
+
+⚙️ Installation
+
+Clone the repository
+
+git clone https://github.com/bollenipavani/MandiMind.git
+
+Move into the project directory
 
 cd MandiMind
 
-3. Install dependencies:
+Install dependencies
 
 pip install -r requirements.txt
 
-4. Run the Streamlit application:
+Run the Streamlit application
 
 streamlit run app/app.py
 
-Limitations
+Open the local URL displayed in your terminal to access the dashboard.
 
-- The dataset contains irregular observation dates and missing calendar dates.
-- The prediction is an experimental estimate, not a live market price.
-- The model is currently developed for the Warangal market.
-- Evaluation results are based on a single chronological train-test split.
-- Sudden market fluctuations may not be captured accurately.
+---
 
-Future Improvements
+📡 Major Modules
 
-- Explore additional machine learning models.
-- Improve forecasting with more consistent historical data.
-- Extend prediction functionality to more markets.
-- Add updated data and improve dashboard functionality.
+📊 Dashboard
+
+Explore recent tomato mandi prices through interactive analytics and visualizations.
+
+🌍 Market Explorer
+
+Analyze tomato prices based on selected markets and varieties.
+
+🔄 Data Updater
+
+Fetch recent market observations through the Mandi API and update the dataset.
+
+🤖 Model Training
+
+Train and evaluate regression models using available price observations and engineered features.
+
+🔮 Price Prediction
+
+Generate experimental next-calendar-day modal price estimates using recent observations.
+
+📈 Model Performance
+
+Compare regression models using MAE and RMSE and view the selected model's performance.
+
+---
+
+🎯 Future Improvements
+
+- Extend prediction support to more markets and varieties.
+- Improve forecasting accuracy with additional observations.
+- Explore advanced machine learning and time-series forecasting models.
+- Implement scheduled model retraining.
+- Integrate additional agricultural data sources.
+- Improve dashboard design and user experience.
+- Add more interactive analytics and comparison features.
+
+---
+
+👩‍💻 Author
+
+Pavani Bolleni
+
+B.Tech – Computer Science and Engineering
+
+GitHub: "bollenipavani" (https://github.com/bollenipavani)
+
+Project Repository: "MandiMind" (https://github.com/bollenipavani/MandiMind)
+
+---
+
+⭐ If you like this project
+
+Give this repository a ⭐ on GitHub!
