@@ -31,11 +31,25 @@ st.markdown("""
     }
 
     [data-testid="stSidebar"] {
-        background-color: #12372a;
+       background: linear-gradient(180deg, #12372a, #0b251c);
     }
 
     [data-testid="stSidebar"] * {
-        color: white;
+       color: white;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+        background: #28533f;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+        background: #24834b;
+        border-left: 4px solid #a8e6b5;
     }
 
     .main-title {
@@ -190,40 +204,86 @@ model = joblib.load(model_path) if model_path.exists() else None
 # ---------------- SIDEBAR ----------------
 
 with st.sidebar:
-    st.title("🍅 MandiMind")
 
-    st.caption("AGRICULTURAL MARKET INTELLIGENCE")
-
-    st.divider()
-
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Dashboard",
-            "Market Explorer",
-            "Price Prediction",
-            "Model Performance"
-        ]
+    st.markdown(
+        """
+        <div style="padding: 12px 0 20px 0;">
+            <div style="font-size: 32px; font-weight: 800;">
+                🍅 MandiMind
+            </div>
+            <div style="font-size: 11px; letter-spacing: 1.5px;
+                        color: #b6cdbd; font-weight: 600;">
+                AGRICULTURAL MARKET INTELLIGENCE
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     st.divider()
 
-    st.caption("DATASET PERIOD")
-   
-    st.write("Latest 30 days - API data only")
+    st.caption("MAIN MENU")
+
+    pages = [
+        "Dashboard",
+        "Market Explorer",
+        "Price Prediction",
+        "Model Performance"
+    ]
+
+    page_icons = {
+        "Dashboard": "🏠",
+        "Market Explorer": "📊",
+        "Price Prediction": "🔮",
+        "Model Performance": "🤖"
+    }
+
+    page = st.radio(
+        "Navigation",
+        pages,
+        format_func=lambda x: f"{page_icons[x]}   {x}",
+        label_visibility="collapsed"
+    )
+
+    st.divider()
+
+    st.caption("DATA INFORMATION")
+
+    st.markdown(
+        """
+        <div style="
+            background: #204936;
+            padding: 14px;
+            border-radius: 10px;
+        ">
+            <div style="font-size: 12px; color: #b6cdbd;">
+                DATASET PERIOD
+            </div>
+            <div style="font-size: 16px; font-weight: 600;">
+                Latest 30 Days
+            </div>
+            <div style="font-size: 12px; color: #b6cdbd;">
+                API Data Only
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
     if latest_api_date is not None:
         st.caption(
-        f"Latest API observation: {latest_api_date.date()}"
+            f"Latest observation: {latest_api_date.date()}"
         )
 
-    st.caption("POWERED BY")
-    st.write("Python | Pandas | Scikit-learn | Streamlit")
-    if st.button("Refresh Dataset"):
-      st.cache_data.clear()
-      st.cache_resource.clear()
-      st.rerun()
+    st.divider()
 
+    st.caption("POWERED BY")
+    st.caption("Python • Pandas • Scikit-learn")
+
+    if st.button("🔄 Refresh Dataset", use_container_width=True):
+        st.cache_data.clear()
+        st.cache_resource.clear()
+        st.rerun()
 # ---------------- HEADER ----------------
 
 st.markdown(
