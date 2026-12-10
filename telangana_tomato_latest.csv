@@ -1,6 +1,29 @@
 date,state,district,market,commodity,variety,grade,min_price,max_price,modal_price
+2026-12-10,Telangana,Adilabad,Adilabad (Rythu Bazar),Tomato,Local,Local,2500,3000,2500
+2026-12-10,Telangana,Hanumakonda,"Excise Colony,RBZ",Tomato,Other,Grade A,2000,2000,2000
+2026-12-10,Telangana,Hyderabad,Bowenpally APMC,Tomato,Deshi,FAQ,400,1200,1000
+2026-12-10,Telangana,Hyderabad,Bowenpally APMC,Tomato,Other,FAQ,400,1200,1000
+2026-12-10,Telangana,Hyderabad,Gudimalkapur APMC,Tomato,Tomato,Grade B,600,1600,1000
+2026-12-10,Telangana,Hyderabad,Mahboob Manison APMC,Tomato,Tomato,Local,80,1200,1000
+2026-12-10,Telangana,Hyderabad,RYTHU BAZAR ERRAGADDA,Tomato,Deshi,Grade A,1500,1500,1500
+2026-12-10,Telangana,Hyderabad,RYTHU BAZAR FALAKNUMA,Tomato,Tomato,Local,1500,1500,1500
+2026-12-10,Telangana,Hyderabad,RYTHU BAZAR MEHDIPATNAM,Tomato,Deshi,Grade A,1500,1500,1500
 2026-12-10,Telangana,Khammam,"Pavilion Ground,Khammam,RBZ",Tomato,Deshi,FAQ,3000,3000,3000
 2026-12-10,Telangana,Khammam,"Sattupalli (Ramalayam),RBZ",Tomato,Tomato,FAQ,3000,3000,3000
+2026-12-10,Telangana,Mahbubnagar,Mahabubnagar(Rythu Bazar),Tomato,Deshi,Local,3000,3000,3000
+2026-12-10,Telangana,Medchal Malkajgiri,"Kukatpally,RBZ",Tomato,Deshi,Local,1500,1500,1500
+2026-12-10,Telangana,Nagarkurnool,Kalwakurthy APMC,Tomato,Tomato,Local,1100,1100,1100
+2026-12-10,Telangana,Nalgonda,Miryalguda(Rythu Bazar),Tomato,Deshi,Grade A,2000,2000,2000
+2026-12-10,Telangana,Nalgonda,Venkateswarnagar APMC,Tomato,Local,Local,1500,1800,1600
+2026-12-10,Telangana,Ranga Reddy,Chevella APMC,Tomato,Local,Local,1000,1000,1000
+2026-12-10,Telangana,Ranga Reddy,L B Nagar APMC,Tomato,Tomato,Medium,800,1600,1200
+2026-12-10,Telangana,Ranga Reddy,"Saroornagar,RBZ",Tomato,Other,Medium,1500,1500,1500
+2026-12-10,Telangana,Ranga Reddy,Shadnagar APMC,Tomato,Local,Local,1200,1400,1300
+2026-12-10,Telangana,Ranga Reddy,Shankarapally APMC,Tomato,Local,Local,2000,2000,2000
+2026-12-10,Telangana,Ranga Reddy,"Vanasthalipuram,RBZ",Tomato,Other,Grade A,1500,1500,1500
+2026-12-10,Telangana,Sangareddy,Sangareddy APMC,Tomato,Deshi,Grade B,1200,1200,1200
+2026-12-10,Telangana,Siddipet,Siddipet(Rythu Bazar),Tomato,Local,Grade A,600,12000,1000
+2026-12-10,Telangana,Warangal,Warangal APMC,Tomato,Tomato,FAQ,1000,1500,1250
 2026-12-09,Telangana,Adilabad,Adilabad (Rythu Bazar),Tomato,Local,Local,2500,3000,2500
 2026-12-09,Telangana,Hyderabad,"Alwal,RBZ",Tomato,Local,FAQ,1700,1700,1700
 2026-12-09,Telangana,Hyderabad,Bowenpally APMC,Tomato,Deshi,FAQ,400,1400,1200

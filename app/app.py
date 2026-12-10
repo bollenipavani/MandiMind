@@ -1,13 +1,17 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import joblib
 import requests
 from datetime import date, timedelta
-import sys
-from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+from src.update_data import update_data
 from src.retrain_model import retrain_if_new_data
 
 # ---------------- PAGE CONFIG ----------------
@@ -118,205 +122,71 @@ st.markdown("""
 
 
 
-# ---------------- LOAD + UPDATE DATA ----------------
-
-API_MARKET_MAPPING = {
-    "Adilabad (Rythu Bazar)": "Adilabad(Rythu Bazar)",
-    "Bowenpally APMC": "Bowenpally",
-    "Chevella APMC": "Chevella",
-    "Gudimalkapur APMC": "Gudimalkapur",
-    "Kalwakurthy APMC": "Kalwakurthy",
-    "Kukatpally,RBZ": "Kukatpally(Rythu Bazar)",
-    "L B Nagar APMC": "L B Nagar",
-    "Mahabubnagar(Rythu Bazar)": "Mahabubnagar(Rythu Bazar)",
-    "Mahboob Manison APMC": "Mahboob Manison",
-    "Miryalguda(Rythu Bazar)": "Miryalguda(Rythu Bazar)",
-    "Pavilion Ground,Khammam,RBZ": "Pavilion Ground,Khammam,RBZ",
-    "RYTHU BAZAR ERRAGADDA": "Erragadda(Rythu Bazar)",
-    "RYTHU BAZAR MEHDIPATNAM": "Mehndipatnam(Rythu Bazar)",
-    "Sangareddy APMC": "Sangareddy",
-    "Shadnagar APMC": "Shadnagar",
-    "Shankarapally APMC": "Shankarapally",
-    "Vantamamidi APMC": "Vantamamidi",
-    "Venkateswarnagar APMC": "Venkateswarnagar",
-    "Warangal APMC": "Warangal",
-    "Sattupalli (Ramalayam),RBZ": "Sattupalli (ramalayam),RBZ",
-    "Ibrahimpatnam APMC": "Ibrahimputnam",
-}
-
+# ---------------- LOAD API-ONLY DATA ----------------
 
 @st.cache_data(ttl=3600)
 def load_data():
 
-    # Load historical data
-    historical_files = [
-        "data/tomato_2023.csv",
-        "data/tomato_2024.csv",
-        "data/tomato_2025.csv"
-    ]
+    data_path = Path(__file__).resolve().parent.parent / "data" / "tomato_updated.csv"
 
-    historical = pd.concat(
-        [pd.read_csv(file) for file in historical_files],
-        ignore_index=True
-    )
-
-    historical["t"] = pd.to_datetime(
-        historical["t"], errors="coerce"
-    )
-
-    historical = historical.dropna(
-        subset=["t", "market_name", "variety", "p_modal"]
-    )
-
-    historical["_source"] = "Historical"
-    historical["_priority"] = 0
-
-    # Fetch recent API data
-    api_records = []
-    api_errors = 0
-
-    url = "https://api.dharun.dev/v1/mandi"
-
-    for days_ago in range(30):
-
-        requested_date = date.today() - timedelta(days=days_ago)
-
-        params = {
-            "commodity": "Tomato",
-            "state": "Telangana",
-            "date": requested_date.isoformat(),
-            "limit": 1000
-        }
-
-        try:
-            response = requests.get(
-                url,
-                params=params,
-                timeout=15
-            )
-            response.raise_for_status()
-
-            records = response.json().get("data", [])
-            api_records.extend(records)
-
-        except requests.RequestException:
-            api_errors += 1
-
-    api = pd.DataFrame(api_records)
-
-    if not api.empty:
-
-        api = api.rename(columns={
-            "date": "t",
-            "market": "market_name",
-            "min_price": "p_min",
-            "max_price": "p_max",
-            "modal_price": "p_modal",
-            "state": "state_name",
-            "district": "district_name",
-            "commodity": "cmdty"
-        })
-
-        api["market_name"] = api["market_name"].replace(
-            API_MARKET_MAPPING
+    if not data_path.exists():
+        raise FileNotFoundError(
+            "tomato_updated.csv not found. Run merge_data.py first."
         )
 
-        api["t"] = pd.to_datetime(
-            api["t"], errors="coerce"
-        )
+    df = pd.read_csv(data_path)
 
-        api["variety"] = api["variety"].fillna("Unknown")
+    df["t"] = pd.to_datetime(df["t"], errors="coerce")
 
-        # Add historical columns missing from API
-        for column in historical.columns:
-            if column not in api.columns:
-                api[column] = pd.NA
-
-        api["_source"] = "Recent API"
-        api["_priority"] = 1
-
-       # Keep each column only once
-        columns = list(dict.fromkeys(
-           list(historical.columns) + ["_source", "_priority"]
-        ))
-
-        for column in columns:
-            if column not in api.columns:
-                api[column] = pd.NA
-
-        api = api[columns]
-        historical = historical[columns]
-
-        combined = pd.concat(
-            [historical, api],
-            ignore_index=True
-        )
-
-    else:
-        combined = historical.copy()
-
-    # Convert price columns to numeric
     for column in ["p_min", "p_max", "p_modal"]:
-        combined[column] = pd.to_numeric(
-            combined[column], errors="coerce"
-        )
+        df[column] = pd.to_numeric(df[column], errors="coerce")
 
-    # Remove rows without a usable modal price
-    combined = combined.dropna(
+    df = df.dropna(
         subset=["t", "market_name", "variety", "p_modal"]
     )
 
-    # Remove exact duplicates
-    combined = combined.drop_duplicates()
-
-    # Prefer API records when the same market/date/variety
-    # exists in both datasets
-    combined = combined.sort_values("_priority")
-
-    combined = combined.drop_duplicates(
-        subset=["market_name", "t", "variety"],
-        keep="last"
-    )
-
-    combined = combined.sort_values("t")
-
-    # Keep only the latest two years for analytics
     today = pd.Timestamp.today().normalize()
-    start_date = today - pd.DateOffset(years=2)
+    start_date = today - pd.Timedelta(days=29)
 
-    recent_data = combined[
-        (combined["t"] >= start_date) &
-        (combined["t"] <= today)
+    df = df[
+        (df["t"] >= start_date) &
+        (df["t"] <= today)
     ].copy()
 
-    recent_data = recent_data.sort_values("t")
+    df = df.sort_values("t").reset_index(drop=True)
 
-    latest_api_date = None
+    latest_api_date = df["t"].max() if not df.empty else None
 
-    if not api.empty and "t" in api.columns:
-        valid_api_dates = pd.to_datetime(
-            api["t"], errors="coerce"
-        ).dropna()
+    return df, latest_api_date
 
-        if not valid_api_dates.empty:
-            latest_api_date = valid_api_dates.max()
+@st.cache_resource
+def run_api_update():
+    return update_data()
 
-    api_status = (
-        "success" if not api.empty
-        else "unavailable"
-    )
+run_api_update()
+df, latest_api_date = load_data()
 
-    return recent_data, api_status, latest_api_date, api_errors,combined
+if df.empty:
+    st.error("No API data is available for the latest 30 days.")
+    st.stop()
 
-
-df, api_status, latest_api_date, api_errors, training_data = load_data()
+# Every record in this dataset comes from the API.
+# No historical CSV data is used.
+training_data = df.copy()
 
 retrained, results, best_name = retrain_if_new_data(training_data)
 
 if retrained:
-    st.success(f"Model automatically retrained! Selected model: {best_name}")
+    st.success(
+        f"Model automatically retrained! Selected model: {best_name}"
+    )
 
-model = joblib.load("src/linear_model.pkl")
+model_path = (
+    Path(__file__).resolve().parent.parent
+    / "src" / "linear_model.pkl"
+)
+
+model = joblib.load(model_path) if model_path.exists() else None
 # ---------------- SIDEBAR ----------------
 
 with st.sidebar:
@@ -340,7 +210,7 @@ with st.sidebar:
 
     st.caption("DATASET PERIOD")
    
-    st.write("Rolling latest 2 years")
+    st.write("Latest 30 days - API data only")
 
     if latest_api_date is not None:
         st.caption(
@@ -349,7 +219,10 @@ with st.sidebar:
 
     st.caption("POWERED BY")
     st.write("Python | Pandas | Scikit-learn | Streamlit")
-
+    if st.button("Refresh Dataset"):
+      st.cache_data.clear()
+      st.cache_resource.clear()
+      st.rerun()
 
 # ---------------- HEADER ----------------
 
@@ -364,13 +237,7 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True
 )
-if api_status == "success":
-    st.success("Recent mandi data fetched successfully.")
-else:
-    st.warning(
-        "Recent mandi data could not be fetched. "
-        "Price predictions will be unavailable."
-    )
+
 
 # ---------------- DASHBOARD ----------------
 
@@ -550,9 +417,7 @@ elif page == "Price Prediction":
     ].sort_values("t")
 
     # Check API data for this exact market and variety
-    api_history = history[
-        history["_source"] == "Recent API"
-    ].copy()
+    api_history = history.copy()
 
     today = pd.Timestamp.today().normalize()
 
@@ -616,6 +481,10 @@ elif page == "Price Prediction":
                         "rolling_avg_3": prices[-3:].mean(),
                         "rolling_avg_5": prices.mean()
                     }])
+
+                    if model is None:
+                        st.error("Model is not available yet. Please check the training data.")
+                        st.stop()
 
                     prediction = model.predict(input_data)[0]
 

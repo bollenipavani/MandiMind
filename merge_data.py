@@ -1,19 +1,16 @@
 import pandas as pd
 from pathlib import Path
-
-# Load historical data
+from market_mapping import market_mapping
+print("RUNNING NEW API-ONLY MERGE SCRIPT")
+# File paths
 data_folder = Path("data")
+updated_file = data_folder / "tomato_updated.csv"
+api_file = Path("telangana_tomato_latest.csv")
 
-old = pd.concat([
-    pd.read_csv(data_folder / "tomato_2023.csv"),
-    pd.read_csv(data_folder / "tomato_2024.csv"),
-    pd.read_csv(data_folder / "tomato_2025.csv")
-], ignore_index=True)
+# 1. Load latest API data
+new = pd.read_csv(api_file)
 
-# Load latest API data
-new = pd.read_csv("telangana_tomato_latest.csv")
-
-# Standardize API columns
+# 2. Standardize API columns
 new = new.rename(columns={
     "date": "t",
     "market": "market_name",
@@ -25,77 +22,79 @@ new = new.rename(columns={
     "commodity": "cmdty"
 })
 
-# Map API market names
-from market_mapping import market_mapping
-
+# 3. Standardize market names
 new["market_name"] = new["market_name"].map(
     lambda name: market_mapping.get(name, name)
 )
 
-# Add columns that exist in historical data
-for column in old.columns:
-    if column not in new.columns:
-        new[column] = pd.NA
+# 4. Handle missing variety
+if "variety" not in new.columns:
+    new["variety"] = "Unknown"
+else:
+    new["variety"] = new["variety"].fillna("Unknown")
 
-# Keep only historical columns and same order
-new = new[old.columns]
+# 5. Convert dates and prices
+new["t"] = pd.to_datetime(new["t"], errors="coerce")
 
-# Convert dates
-old["t"] = pd.to_datetime(old["t"])
-new["t"] = pd.to_datetime(new["t"])
+for col in ["p_min", "p_max", "p_modal"]:
+    new[col] = pd.to_numeric(new[col], errors="coerce")
 
-# Combine without modifying original files
-combined = pd.concat([old, new], ignore_index=True)
-
-# Remove exact duplicate rows
-combined = combined.drop_duplicates()
-
-# Save separately
-combined.to_csv("data/tomato_updated.csv", index=False)
-
-print("Historical rows:", len(old))
-print("New API rows:", len(new))
-print("Combined rows:", len(combined))
-print("Unique markets:", combined["market_name"].nunique())
-print("Latest date:", combined["t"].max())
-print("Saved to data/tomato_updated.csv")
-# Validate merged dataset
-check = pd.read_csv("data/tomato_updated.csv")
-
-print("\nMissing values:")
-print(check.isnull().sum())
-
-print("\nDuplicate market-date-variety records:")
-duplicates = check.duplicated(
-    subset=["market_name", "t", "variety"],
-    keep=False
+# Remove invalid records
+new = new.dropna(
+    subset=["t", "market_name", "variety", "p_modal"]
 )
 
-print("Duplicate rows:", duplicates.sum())
-
-print("\nRecords by year:")
-print(pd.to_datetime(check["t"]).dt.year.value_counts().sort_index())
-
-print("\nLatest 10 records:")
-print(check.sort_values("t", ascending=False).head(10))
-# Inspect duplicate market-date-variety records
-check = pd.read_csv("data/tomato_updated.csv")
-
-duplicates = check[
-    check.duplicated(
-        subset=["market_name", "t", "variety"],
-        keep=False
+# 6. Load previously stored API data
+if updated_file.exists():
+    previous = pd.read_csv(updated_file)
+    previous["t"] = pd.to_datetime(
+        previous["t"], errors="coerce"
     )
-].sort_values(["market_name", "t", "variety"])
+else:
+    previous = pd.DataFrame(columns=new.columns)
 
-print("\nDuplicate records:")
-print(duplicates.to_string(index=False))
-old_2025 = pd.read_csv("data/tomato_2025.csv")
+# 7. Combine only API records
+combined = pd.concat(
+    [previous, new],
+    ignore_index=True
+)
 
-check_rows = old_2025[
-    (old_2025["market_name"] == "Mehndipatnam(Rythu Bazar)") &
-    (old_2025["t"].isin(["2025-08-16", "2025-09-15"])) &
-    (old_2025["variety"] == "Deshi")
-]
+# 8. Keep only the latest 30 calendar days
+today = pd.Timestamp.today().normalize()
+start_date = today - pd.Timedelta(days=29)
 
-print(check_rows.to_string(index=False))
+combined = combined[
+    (combined["t"] >= start_date) &
+    (combined["t"] <= today)
+].copy()
+
+# 9. Remove duplicate market-date-variety records
+combined = combined.drop_duplicates(
+    subset=["market_name", "t", "variety"],
+    keep="last"
+)
+
+# 10. Sort and save
+combined = combined.sort_values(
+    ["t", "market_name"]
+).reset_index(drop=True)
+
+combined.to_csv(updated_file, index=False)
+
+# 11. Validation
+print("\nAPI-only dataset updated successfully!")
+print("Date range:", start_date.date(), "to", today.date())
+print("Total records:", len(combined))
+print("Unique markets:", combined["market_name"].nunique())
+print("Earliest observation:", combined["t"].min())
+print("Latest observation:", combined["t"].max())
+
+print("\nRecords by date:")
+print(combined["t"].dt.date.value_counts().sort_index())
+
+print("\nDuplicate records:",
+      combined.duplicated(
+          subset=["market_name", "t", "variety"]
+      ).sum())
+
+print("\nSaved to:", updated_file)

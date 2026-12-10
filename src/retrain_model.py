@@ -87,7 +87,9 @@ def retrain_if_new_data(data):
     unique_dates = sorted(df["t"].unique())
 
     if len(unique_dates) < 10:
-        return False, None, None
+       if os.path.exists(model_path):
+           os.remove(model_path)
+       return False, None, None
 
     split_date = unique_dates[int(len(unique_dates) * 0.8)]
 
@@ -95,7 +97,9 @@ def retrain_if_new_data(data):
     test = df[df["t"] >= split_date]
 
     if len(train) == 0 or len(test) < 5:
-        return False, None, None
+       if os.path.exists(model_path):
+          os.remove(model_path)
+       return False, None, None
 
     X_train = train[features]
     y_train = train["p_modal"]
